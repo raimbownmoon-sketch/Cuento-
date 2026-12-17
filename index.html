@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fátima &lt;3</title>
+    <!-- Tipografías: Comfortaa + Playfair Display + Cinzel Decorative -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Comfortaa:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #140b12;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comfortaa', cursive, sans-serif;
+            overflow: hidden;
+            color: #2b1e2a;
+            position: relative;
+        }
+
+        /* Resplandor de Fondo */
+        .sunset-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(800px, 120vw);
+            height: min(800px, 120vw);
+            background: radial-gradient(circle, rgba(230, 126, 110, 0.25) 0%, rgba(138, 43, 226, 0.1) 50%, rgba(20, 11, 18, 0) 75%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Contenedor Principal del Libro */
+        .book-wrapper {
+            position: relative;
+            z-index: 10;
+            width: min(92vw, 520px);
+            height: min(82vh, 680px);
+            height: min(82dvh, 680px);
+            perspective: 2000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), filter 0.8s ease;
+        }
+
+        /* Animación al cerrar el libro */
+        .book-wrapper.fade-out-book {
+            opacity: 0;
+            transform: scale(0.85) translateY(30px);
+            filter: blur(10px);
+            pointer-events: none !important;
+        }
+
+        /* Páginas del Libro */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fdf8f5;
+            background-image: linear-gradient(135deg, rgba(255, 235, 230, 0.6) 0%, rgba(253, 248, 245, 0.95) 100%);
+            border: 2px solid rgba(212, 143, 156, 0.4);
+            border-radius: 18px;
+            box-shadow:
+                -10px 0 25px rgba(0,0,0,0.4),
+                inset 0 0 35px rgba(230, 180, 170, 0.25),
+                0 20px 40px rgba(0,0,0,0.5);
+            padding: 24px 22px 64px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: rotateY(-100deg);
+            transform-origin: left center;
+            transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease, visibility 0.35s ease;
+            cursor: pointer;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+        }
+
+        /* Página Activa */
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: rotateY(0deg);
+            z-index: 20;
+        }
+
+        /* PORTADA Y CONTRAPORTADA */
+        .page.cover {
+            background: linear-gradient(135deg, #3d1b28 0%, #1e0a13 100%);
+            border: 3px solid #e6b89c;
+            box-shadow: 0 0 40px rgba(230, 184, 156, 0.3), inset 0 0 25px rgba(255, 255, 255, 0.1);
+            justify-content: center;
+            gap: 15px;
+            color: #f7e1d7;
+            padding: 20px 18px 56px 18px;
+            overflow: hidden;
+        }
+
+        .cover-frame {
+            border: 1px solid rgba(230, 184, 156, 0.5);
+            padding: 25px 15px;
+            border-radius: 14px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            pointer-events: none;
+        }
+
+        .cover-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(2rem, 6vw, 2.5rem);
+            color: #ffcad4;
+            text-shadow: 0 0 20px rgba(255, 202, 212, 0.5);
+            line-height: 1.2;
+        }
+
+        .tap-hint {
+            margin-top: 25px;
+            font-size: clamp(0.65rem, 2.5vw, 0.75rem);
+            color: #e6b89c;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: pulse-hint 2s infinite alternate;
+        }
+
+        @keyframes pulse-hint {
+            0% { opacity: 0.5; transform: translateY(0); }
+            100% { opacity: 1; transform: translateY(-3px); }
+        }
+
+        .header-container {
+            width: 100%;
+            margin-bottom: 14px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .chapter-header-tag {
+            font-size: 0.68rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #b5838d;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        h2.chapter-title {
+            font-family: 'Comfortaa', cursive, sans-serif;
+            font-weight: 700;
+            font-size: clamp(1rem, 3.6vw, 1.18rem);
+            color: #4a2838;
+            border-bottom: 2px dashed rgba(181, 131, 141, 0.35);
+            padding-bottom: 6px;
+            width: 100%;
+        }
+
+        .page-content {
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .narrative-text {
+            font-family: 'Comfortaa', cursive, sans-serif;
+            font-weight: 600;
+            font-size: clamp(0.8rem, 2.6vw, 0.9rem);
+            line-height: 1.58;
+            color: #3d2332;
+            text-align: justify;
+            margin-bottom: 12px;
+        }
+
+        .drop-cap {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.8rem;
+            float: left;
+            line-height: 0.85;
+            padding-right: 7px;
+            color: #b5838d;
+        }
+
+        /* Pie de página */
+        .page-footer {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: absolute;
+            bottom: 12px;
+            left: 0;
+            padding: 0 20px;
+            z-index: 50;
+            pointer-events: auto;
+        }
+
+        .btn-back-stealth {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #b5838d;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(181, 131, 141, 0.45);
+            padding: 7px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 60;
+        }
+
+        .btn-back-stealth:active, .btn-back-stealth:hover {
+            background: #ffffff;
+            color: #4a2838;
+            transform: scale(1.05);
+        }
+
+        .page-number {
+            font-size: 0.75rem;
+            color: #b5838d;
+            letter-spacing: 2px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+
+        /* Botón Reabrir Cuento */
+        .restart-btn {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: rgba(45, 15, 30, 0.85);
+            border: 1px solid rgba(230, 184, 156, 0.6);
+            color: #ffcad4;
+            padding: 16px 30px;
+            border-radius: 30px;
+            font-family: 'Comfortaa', cursive, sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            z-index: 300;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            transition: all 0.4s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .restart-btn.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .restart-btn:active, .restart-btn:hover {
+            background: rgba(80, 25, 50, 0.95);
+            color: #ffffff;
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        /* Botones de Navegación PC */
+        .pc-nav-btn {
+            display: none;
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 202, 212, 0.35);
+            color: #ffcad4;
+            font-size: 1.5rem;
+            padding: 15px 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .pc-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .pc-nav-btn.prev { left: 4%; }
+        .pc-nav-btn.next { right: 4%; }
+
+        @media (min-width: 800px) {
+            .pc-nav-btn { display: block; }
+            .book-wrapper { height: 700px; max-width: 550px; }
+            .narrative-text { font-size: 0.92rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sunset-glow"></div>
+
+    <button type="button" class="pc-nav-btn prev" id="btn-prev" aria-label="Página anterior">◀</button>
+    <button type="button" class="pc-nav-btn next" id="btn-next" aria-label="Siguiente página">▶</button>
+
+    <div class="book-wrapper" id="bookWrapper">
+
+        <!-- PORTADA -->
+        <div class="page cover active" id="page-0">
+            <div class="cover-frame">
+                <div class="cover-subtitle">Fátima &lt;3</div>
+                <div class="tap-hint">✦ Abre las páginas del cuento ✦</div>
+            </div>
+            <div class="page-footer" style="justify-content: center;">
+                <span class="page-number" style="color: #e6b89c;">✦</span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO I -->
+        <div class="page" id="page-1">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO I</div>
+                <h2 class="chapter-title">Había Una Vez...</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">H</span>abía una vez una chica muy especial llamada Fátima Janeth Ponce Diego. En esta historia, alguien pensó en ella y decidió empezar con sus regalos todos pobres jajaja, buscando crear un pequeño refugio especial.
+                </p>
+                <p class="narrative-text">
+                    Como decía El Principito, <em>"fue el tiempo que pasaste con tu rosa lo que la hizo tan importante"</em>. Y así, el narrador quería construir un rincón para esos días donde las cosas se complican: "No sé qué pasa por tu vida, por tu mente y por tu corazón, y pido disculpas por no estar ahí para ti, pero espero que esto te sirva cuando tengas una situación así jajaja".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— I —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO II -->
+        <div class="page" id="page-2">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO II</div>
+                <h2 class="chapter-title">Buenas Las Mañanas</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">Y</span> como en este cuento hasta el sol sale nomás para ver qué anda haciendo jajaja:
+                </p>
+                <p class="narrative-text">
+                    "Hola buenos días niña preciosa de la sonrisa más bonita, ¿cómo amaneciste hoy?, ¿si pudiste descansar bien o qué soñaste? ¿si me veo chido con alas? Jajaja. Sabes que te quiero mucho mucho mucho y que no hay día en que no me acuerde de ti, me da mucho orgullo ver cómo siempre sales victoriosa como la espadachína que eres jajaja".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— II —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO III -->
+        <div class="page" id="page-3">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO III</div>
+                <h2 class="chapter-title">La Cimentación Jaja</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">O</span>bvio este libro se vendría abajo si no presumo un poquito los superpoderes de la fatimocha bella jajaja, así que dime:
+                </p>
+                <p class="narrative-text">
+                    "Sabes que eres la mejor arquitecta de todo el mundo entero, y dime... ¿ya estamos preparados para construir unos cimientos para nuestro futuro juntos? Jaja para ir viendo el material mis chistes rancios, no me dejes de hablar:(".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— III —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO IV -->
+        <div class="page" id="page-4">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO IV</div>
+                <h2 class="chapter-title">Poemas Pedorros</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">C</span>omo he estado viendo literatura y poesía te dejo esto que vi por ahí jajaja:
+                </p>
+                <p class="narrative-text">
+                    Te regalo mi corazón. No porque no lo quiera, no porque haya dejado de necesitarlo; al contrario, es él quien me da vida, quien mantiene mis latidos y hace posible que siga sintiendo. Es único, invaluable y forma parte de todo lo que soy.
+                </p>
+                <p class="narrative-text">
+                    Pero ¿sabes por qué te lo regalo? Porque aunque nació dentro de mí hace mucho que dejó de pertenecerme por completo. Porque hay algo de ti en cada uno de sus latidos porque te reconoce incluso en la distancia y porque, de alguna manera, te pertenece mucho más de lo que alguna vez me perteneció a mí.
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— IV —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO V -->
+        <div class="page" id="page-5">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO V</div>
+                <h2 class="chapter-title">La Respuesta Jaja</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">A</span>quí entre nos, si la vida fuera un examen, tú serías la única respuesta que no dudaría en poner. Y ya entrados en confianza, tocó ponernos un poquito románticos sin perder la maña jajaja:
+                </p>
+                <p class="narrative-text">
+                    "Hola cariño mío, solo quería recordarte lo mucho que me importa tu bienestar y que esa carita hermosa jamás pierda su sonrisa. Oye... ¿de casualidad no tienes ocupado el resto de tu vida? Porque quiero pasarla contigo".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— V —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO VI -->
+        <div class="page" id="page-6">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO VI</div>
+                <h2 class="chapter-title">El Intenso</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">Y</span>o se que ando de intenso con mi apoyo todo pedorro (como yo) jaja, pero siempre estaré orgulloso de lo que logres y hagas:
+                </p>
+                <p class="narrative-text">
+                    "Eres una niña increíble y sé que cumplirás cada uno de tus sueños, siempre habrá alguien aplaudiendo tus logros que parecerá que nadie más lo hace. Gracias por todo lo que me diste, eres y serás siempre el recuerdo más bonito de mi vida ❤️".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— VI —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO VII -->
+        <div class="page" id="page-7">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO VII</div>
+                <h2 class="chapter-title">Se Me Acaban Los Nombres Para Los Capítulos Jaja</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">Q</span>uiero dejarte bien grabado en estas páginas lo mucho que creo en ti para esos días en los que se sienta pesado el camino, jamás se te olvide esto:
+                </p>
+                <p class="narrative-text">
+                    "No te rindas nunca preciosa, sé que puedes, quizá yo no sea mucho, pero siempre tendrás mi amor, mi apoyo, mi cariño, mi corazón y todo lo que sea necesario para que veas que no estás sola y que siempre podrás, verás que vas a comerte al mundo entero".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— VII —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO VIII -->
+        <div class="page" id="page-8">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO VIII</div>
+                <h2 class="chapter-title">La Manota Jaja</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">P</span>orque entre todas las cosas bonitas de la vida, algún día le pediré tu mano a tu mamá jajaj a ver si me da solo la mano o toda a ti jajaja, ya mátame x2:
+                </p>
+                <p class="narrative-text">
+                    "Te quiero y te amo muchísimo, eres mi mundo entero, eres mi mejor sonrisa, mi mejor momento, sería capaz de atravesar los 9 infiernos solamente por verte feliz. "<em>Con esta mano, yo sostendré tus anhelos, tu copa nunca estará vacía porque yo seré tu vino, con esta vela alumbraré tu camino por la oscuridad y con este anillo, te pido... que seas mi esposa</em>".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— VIII —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO IX -->
+        <div class="page" id="page-9">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO IX</div>
+                <h2 class="chapter-title">Poemas Pedorros Parte Dos</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">N</span>i modo hay mucha literatura y poesía jajaja:
+                </p>
+                <p class="narrative-text">
+                    Daría mi vida por ti, mi sonrisa a cambio de la tuya. No necesito que me ames, solo necesito que yo lo hago sin importar lo que sientas por mí.
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— IX —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO X -->
+        <div class="page" id="page-10">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO X</div>
+                <h2 class="chapter-title">Shrek Barato Jaja</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">C</span>omo en las mejores películas, no podía faltar nuestro toque distintivo para sacarte una buena sonrisa jajaja:
+                </p>
+                <p class="narrative-text">
+                    "Somos como la dragona y el burro de Shrek, obvio tú eres la dragona, por fuerte, poderosa y hermosa, y yo el burro, por tonto jajaja. ¿Estás sonriendo? Espero que sí, porque la pantalla no brilla por su sistema, es que se refleja toda tu carita brillante jaja ya mátame:(".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— X —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO XI -->
+        <div class="page" id="page-11">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO XI</div>
+                <h2 class="chapter-title">Mis Regalos Pobres</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">A</span>rmé este librito con todo el cariño del mundo para que entres aquí cada que quieras sentir un abracito mío a la distancia:
+                </p>
+                <p class="narrative-text">
+                    "Espero te guste este pequeño detalle que te ayude en tus peores momentos... quizá no estoy físicamente, pero siempre que pueda te intentaré hacer feliz y olvidar tus problemas de algún modo, te quiero muchísimo".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— XI —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO XII -->
+        <div class="page" id="page-12">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO XII</div>
+                <h2 class="chapter-title">A Mimir</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">Y</span>a para irnos a descansar bien a gusto por hoy, te dejo esta última petición antes de apagar la luz:
+                </p>
+                <p class="narrative-text">
+                    "Esta noche hazme espacio en tus sueños porque quiero estar contigo ❤️".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— XII —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO XIII -->
+        <div class="page" id="page-13">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO XIII</div>
+                <h2 class="chapter-title">Mi Lado Otaku</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">S</span>é que soy muy otaku o virgen, pero luego hay frases bien pocas tuercas jaja:
+                </p>
+                <p class="narrative-text">
+                    "Voy a ser el hombre más fuerte del mundo y prometo protegerte con mi vida".
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— XIII —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CAPÍTULO XIV -->
+        <div class="page" id="page-14">
+            <div class="header-container">
+                <div class="chapter-header-tag">CAPÍTULO XIV</div>
+                <h2 class="chapter-title">Para Finalizar</h2>
+            </div>
+            <div class="page-content">
+                <p class="narrative-text">
+                    <span class="drop-cap">R</span>ecuerda que siempre estás en mi mente, siempre llevo tu foto conmigo, no miento que le hablo a todo el mundo de ti, parece que tú fuiste quien puso las estrellas en el cielo jajaja. Sé que no soy el mejor hombre del mundo o al que tú quieras, pero siempre estaré para lo que necesites, siempre vas en mi corazón, en mi mente y palabras, no te imaginas el cariño, y el amor que te tengo, sencillamente eres algo que no se puede explicar con palabras, te quiero, te amo muchísimo a pesar de la distancia, de no vernos, de muchas cosas, siempre serás lo mejor que Dios me puso en el camino.
+                </p>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number">— XIV —</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+        <!-- CONTRAPORTADA / FIN DEL CUENTO -->
+        <div class="page cover" id="page-15">
+            <div class="cover-frame">
+                <div class="cover-subtitle" style="font-size: 1.8rem; margin-bottom: 10px;">¿Continuará...?</div>
+                <p style="font-size: 0.85rem; color: #ffcad4; line-height: 1.6; padding: 0 10px;">
+                    Y colorín colorado... este libro digital se ha cerrado, pero al narrador no hay quien lo calle jajaja ❤️.
+                </p>
+                <p style="margin-top: 10px; font-size: 0.8rem; color: #f7e1d7; font-style: italic; padding: 0 10px;">
+                    Cualquier queja, duda o sugerencia, regresar al remitente jaja al fin que ya se sabe el número. ¡Te amo con todo mi corazón, fatimocha!
+                </p>
+                <div class="tap-hint" style="margin-top: 20px;">✦ Toca para guardar el cuento ✦</div>
+            </div>
+            <div class="page-footer">
+                <button type="button" class="btn-back-stealth">◀ Atrás</button>
+                <span class="page-number" style="color: #e6b89c;">FIN ❤️</span>
+                <span style="width: 50px;"></span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Botón flotante para reiniciar la lectura -->
+    <button type="button" class="restart-btn" id="restartBtn">📖 Volver a abrir el cuento</button>
+
+    <script>
+        let currentPage = 0;
+        const pages = Array.from(document.querySelectorAll('.page'));
+        const totalPages = pages.length;
+
+        const bookWrapper = document.getElementById('bookWrapper');
+        const restartBtn = document.getElementById('restartBtn');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let didSwipe = false;
+
+        function updatePages() {
+            pages.forEach((page, index) => {
+                const isActive = index === currentPage;
+                page.classList.toggle('active', isActive);
+                if (isActive) {
+                    page.scrollTop = 0;
+                }
+            });
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                updatePages();
+            } else if (currentPage === totalPages - 1) {
+                triggerFadeOut();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                updatePages();
+            }
+        }
+
+        function triggerFadeOut() {
+            bookWrapper.classList.add('fade-out-book');
+            if (btnPrev) btnPrev.style.display = 'none';
+            if (btnNext) btnNext.style.display = 'none';
+
+            setTimeout(() => {
+                restartBtn.classList.add('show');
+            }, 600);
+        }
+
+        function resetBook() {
+            restartBtn.classList.remove('show');
+            currentPage = 0;
+            updatePages();
+            bookWrapper.classList.remove('fade-out-book');
+            if (window.innerWidth >= 800) {
+                if (btnPrev) btnPrev.style.display = 'block';
+                if (btnNext) btnNext.style.display = 'block';
+            }
+        }
+
+        // Botones de PC
+        if (btnNext) {
+            btnNext.addEventListener('click', (e) => {
+                e.stopPropagation();
+                nextPage();
+            });
+        }
+
+        if (btnPrev) {
+            btnPrev.addEventListener('click', (e) => {
+                e.stopPropagation();
+                prevPage();
+            });
+        }
+
+        // Botones "Atrás" dentro de cada página
+        document.querySelectorAll('.btn-back-stealth').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                prevPage();
+            });
+        });
+
+        // Clic para avanzar (solo si no fue un deslizamiento)
+        pages.forEach((page) => {
+            page.addEventListener('click', (e) => {
+                if (didSwipe) {
+                    didSwipe = false;
+                    return;
+                }
+                if (e.target.closest('.btn-back-stealth')) return;
+                nextPage();
+            });
+        });
+
+        // Botón para volver a abrir
+        restartBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetBook();
+        });
+
+        // Teclado en PC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextPage();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevPage();
+            }
+        });
+
+        // Deslizamiento táctil en celular (izquierda/derecha sin interferir con scroll vertical)
+        bookWrapper.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+            didSwipe = false;
+        }, { passive: true });
+
+        bookWrapper.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+            const diffX = touchEndX - touchStartX;
+            const diffY = touchEndY - touchStartY;
+
+            if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+                didSwipe = true;
+                if (diffX < 0) nextPage();
+                else prevPage();
+            }
+        }, { passive: true });
+    </script>
+</body>
+</html>
